@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the Voice Assistant · Small Business Shutdown Kit Demo</title>
+<!--
+  voice-demo.html — PUBLIC demo of the Small Business Shutdown Kit voice assistant
+  (Route B, voice-qa rollout — HR pilot pattern; demo spec in hidden_files/voice-qa/architecture.md).
+
+  Standing demo rule (Glenn, 2026-12-09): anything reachable from PUBLIC listing
+  artwork is a limited demo only. This page is what the listing-photo QR opens.
+
+  Hard demo limits, enforced on THIS page (client-side) AND on the platform
+  (the demo agent's max_duration_seconds is 120 — see assistant-config-shutdown.md):
+    - at most 3 questions per session
+    - at most 2 minutes per session
+    - whichever limit hits first ends the demo with the closing line below
+    - one fresh session per visitor per day (localStorage, best effort —
+      the real cost control is the platform plan's included minutes)
+  The demo agent is loaded ONLY with the demo knowledge subset
+  (files/voice-qa-build/demo-knowledge-shutdown.md): the product overview plus
+  Document 1, the Shutdown Master Checklist. It has no path to the full knowledge file.
+
+  The ElevenLabs API key never reaches this page: the page fetches a short-lived
+  conversation token from the Supabase Edge Function `mint-voice-token`
+  (project kctnaksisybxpsikbonz), which holds the key server-side.
+
+  STATUS: built 2026-12-11 and published with the pages, but it cannot start a
+  session until the token function is redeployed with the shutdown-demo kind
+  (files/voice-qa-build/supabase/SHUTDOWN-DEPLOY-NOTE.md). Per guardrail 8 it is
+  not linked from any listing or artwork until the verification script
+  (files/voice-qa-build/verification-script-shutdown.md) passes and Glenn
+  approves. Nothing public may claim the voice assistant before then.
+-->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #093633;
+    background: linear-gradient(180deg, #0d4a46 0%, #093633 55%, #072b28 100%);
+    color: #f7efdc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 28px 20px 40px;
+    text-align: center;
+  }
+  .logo {
+    width: 92px; height: 92px;
+    border-radius: 50%;
+    margin-top: 6px;
+  }
+  .eyebrow {
+    margin: 18px 0 6px;
+    color: #e2b73c;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 5px;
+  }
+  .product {
+    margin: 0 0 20px;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #f7efdc;
+  }
+  .cover {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    border-radius: 14px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.45);
+  }
+  h1 {
+    margin: 24px 0 6px;
+    font-size: 25px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .sub {
+    margin: 0 0 22px;
+    color: rgba(247,239,220,.85);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .mic-btn {
+    display: inline-block;
+    width: 108px; height: 108px;
+    border-radius: 50%;
+    border: 2.5px solid #c99a20;
+    background: rgba(226,183,60,.12);
+    color: #f7efdc;
+    font-size: 40px;
+    line-height: 1;
+    cursor: pointer;
+    margin: 6px 0 10px;
+  }
+  .mic-btn:disabled { opacity: .45; cursor: default; }
+  .mic-btn.live {
+    background: rgba(226,183,60,.30);
+    box-shadow: 0 0 0 6px rgba(226,183,60,.15);
+  }
+  .status {
+    min-height: 24px;
+    margin: 8px 0 4px;
+    color: #e2b73c;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+  .counter {
+    margin: 0 0 14px;
+    color: rgba(247,239,220,.65);
+    font-size: 13.5px;
+    letter-spacing: 1.5px;
+  }
+  .closing {
+    display: none;
+    margin: 18px 0 0;
+    padding: 16px 18px;
+    border: 1.5px solid #c99a20;
+    border-radius: 12px;
+    background: rgba(226,183,60,.10);
+    font-size: 16px;
+    line-height: 1.55;
+    font-weight: 600;
+  }
+  .transcript {
+    text-align: left;
+    margin: 18px 0 0;
+    padding: 16px 18px;
+    border: 1px solid rgba(226,183,60,.35);
+    border-radius: 12px;
+    background: rgba(0,0,0,.18);
+    font-size: 15px;
+    line-height: 1.55;
+    display: none;
+  }
+  .transcript p { margin: 0 0 10px; }
+  .transcript .who {
+    display: block;
+    color: #e2b73c;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+  }
+  .try {
+    text-align: left;
+    margin: 20px auto 0;
+    max-width: 460px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgba(247,239,220,.85);
+  }
+  .try strong { color: #e2b73c; }
+  .disclosure {
+    margin: 22px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(247,239,220,.8);
+  }
+  footer {
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(226,183,60,.35);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgba(247,239,220,.75);
+  }
+  footer .brand { color: #f7efdc; font-weight: 700; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="https://kctnaksisybxpsikbonz.supabase.co/storage/v1/object/public/audio-pages/assets/skillbinder-logo-round.png" alt="SkillBinder logo">
+  <p class="eyebrow">VOICE ASSISTANT — DEMO</p>
+  <p class="product">Small Business Shutdown Kit</p>
+  <img class="cover" src="https://kctnaksisybxpsikbonz.supabase.co/storage/v1/object/public/audio-pages/shutdown-pack/covers/welcome.png" alt="Small Business Shutdown Kit — cover art">
+  <h1>Try the voice assistant before you buy</h1>
+  <p class="sub">You can try the voice assistant before you buy — tap the microphone and ask it a question out loud. It's an automated AI voice, not a real person, and this demo answers a few sample questions: what's in the kit, and how the Shutdown Master Checklist works. The full assistant is inside the kit.</p>
+
+  <button class="mic-btn" id="micBtn" aria-label="Start the demo">&#127908;</button>
+  <p class="status" id="status">Tap the microphone to start the demo</p>
+  <p class="counter" id="counter">DEMO: 3 QUESTIONS · 2 MINUTES</p>
+
+  <div class="closing" id="closing">That's the end of the demo — the full assistant is inside the Small Business Shutdown Kit and answers questions about everything in it.</div>
+
+  <div class="transcript" id="transcript" aria-live="polite"></div>
+
+  <div class="try">
+    <p><strong>Try asking:</strong></p>
+    <p>“What's in the Small Business Shutdown Kit?”<br>
+    “What goes in the ‘Target closing date’ field on the master checklist?”<br>
+    “What are the five phases on the master checklist?”</p>
+  </div>
+
+  <p class="disclosure">This demo is an automated AI assistant — not a person. It answers only from a small sample of the kit, and if your question is outside the sample it will say so. It never asks for personal details — please don't share SSNs, bank details, or anything similar.</p>
+
+  <footer>
+    <p class="brand">SkillBinderTools · SkillBinder LLC</p>
+    <p>Questions about the files? Message the SkillBinderTools shop on Etsy, or email us. Support is by message and email only — there is no phone support.</p>
+  </footer>
+</main>
+
+<script type="module">
+  // Token endpoint placeholder — Supabase Edge Function, project kctnaksisybxpsikbonz.
+  // Deploy target: files/voice-qa-build/supabase/functions/mint-voice-token/
+  const TOKEN_ENDPOINT = "https://kctnaksisybxpsikbonz.supabase.co/functions/v1/mint-voice-token";
+  const AGENT_KIND = "shutdown-demo";
+
+  // Demo caps (architecture.md, guardrail 5 — exact).
+  const MAX_QUESTIONS = 3;
+  const MAX_SECONDS = 120;
+  const DAILY_KEY = "shutdownVoiceDemoLastDay";
+
+  const micBtn = document.getElementById("micBtn");
+  const statusEl = document.getElementById("status");
+  const counterEl = document.getElementById("counter");
+  const closingEl = document.getElementById("closing");
+  const transcriptEl = document.getElementById("transcript");
+
+  let session = null;
+  let timerId = null;
+  let startedAt = 0;
+  let questionsAsked = 0;
+  let demoOver = false;
+
+  function setStatus(text) { statusEl.textContent = text; }
+
+  function addLine(who, text) {
+    transcriptEl.style.display = "block";
+    const p = document.createElement("p");
+    const label = document.createElement("span");
+    label.className = "who";
+    label.textContent = who;
+    p.appendChild(label);
+    p.appendChild(document.createTextNode(text));
+    transcriptEl.appendChild(p);
+  }
+
+  function fmt(s) {
+    const m = Math.floor(s / 60), r = s % 60;
+    return m + ":" + String(r).padStart(2, "0");
+  }
+
+  function updateCounter(elapsed) {
+    counterEl.textContent =
+      "QUESTIONS: " + questionsAsked + " / " + MAX_QUESTIONS +
+      "  ·  TIME: " + fmt(elapsed || 0) + " / 2:00";
+  }
+
+  async function endDemo() {
+    if (demoOver) return;
+    demoOver = true;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    if (session) {
+      try { await session.endSession(); } catch (e) { /* already closed */ }
+      session = null;
+    }
+    micBtn.disabled = true;
+    micBtn.classList.remove("live");
+    setStatus("Demo finished");
+    closingEl.style.display = "block";
+    try { localStorage.setItem(DAILY_KEY, new Date().toDateString()); } catch (e) { /* best effort */ }
+  }
+
+  function startTimer() {
+    startedAt = Date.now();
+    timerId = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+      updateCounter(elapsed);
+      if (elapsed >= MAX_SECONDS) endDemo();
+    }, 500);
+  }
+
+  // One fresh session per visitor per day (best effort, per the demo spec).
+  (function dailyGate() {
+    try {
+      if (localStorage.getItem(DAILY_KEY) === new Date().toDateString()) {
+        micBtn.disabled = true;
+        setStatus("You've had today's demo — the full assistant is inside the kit.");
+        closingEl.style.display = "block";
+      }
+    } catch (e) { /* storage unavailable: allow the demo; platform caps still apply */ }
+  })();
+
+  micBtn.addEventListener("click", async () => {
+    if (demoOver) return;
+    micBtn.disabled = true;
+    setStatus("Connecting…");
+    try {
+      // Explain the mic before requesting it (SDK docs recommend this order).
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      const res = await fetch(TOKEN_ENDPOINT + "?agent=" + AGENT_KIND, { method: "GET" });
+      if (!res.ok) throw new Error("token request failed: " + res.status);
+      const data = await res.json();
+      if (!data || !data.token) throw new Error("no token returned");
+
+      const { Conversation } = await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm");
+      session = await Conversation.startSession({
+        conversationToken: data.token,
+        connectionType: "webrtc",
+        onConnect: () => {
+          setStatus("Connected — ask your first question");
+          micBtn.classList.add("live");
+          startTimer();
+        },
+        onDisconnect: () => { if (!demoOver) endDemo(); },
+        onMessage: (m) => {
+          if (!m || !m.message || demoOver) return;
+          const src = m.source || m.role;
+          if (src === "user") {
+            questionsAsked += 1;
+            addLine("YOU", m.message);
+            updateCounter(Math.floor((Date.now() - startedAt) / 1000));
+            if (questionsAsked >= MAX_QUESTIONS) {
+              // Let the current answer finish being delivered, then close.
+              setTimeout(endDemo, 12000);
+              setStatus("That was question " + MAX_QUESTIONS + " of " + MAX_QUESTIONS + " — the demo will wrap up after this answer.");
+            }
+          } else if (src === "ai" || src === "agent") {
+            addLine("ASSISTANT", m.message);
+          }
+        },
+        onError: () => { setStatus("Something went wrong with the connection. Please try again."); },
+        onModeChange: (m) => {
+          if (!session || demoOver) return;
+          const mode = m && m.mode;
+          if (mode === "listening") setStatus("Listening…");
+          else if (mode === "speaking") setStatus("Answering…");
+        }
+      });
+    } catch (err) {
+      micBtn.disabled = false;
+      setStatus("Couldn't start. Check your microphone permission and connection, then try again.");
+    }
+  });
+</script>
+</body>
+</html>
