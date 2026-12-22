@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PropertyPilot — Watch It In Action</title>
+<style>
+  :root { --navy:#0b2239; --navy2:#10314f; --gold:#c9a227; --ink:#eef3f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--navy); color:var(--ink); }
+  .wrap { max-width:880px; margin:0 auto; padding:32px 20px 48px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand .mark { width:44px; height:44px; border-radius:50%; background:var(--gold); color:var(--navy); font-weight:800; font-size:20px; display:flex; align-items:center; justify-content:center; }
+  .brand .name { font-size:22px; font-weight:700; letter-spacing:.2px; }
+  .brand .name span { color:var(--gold); }
+  h1 { font-size:30px; line-height:1.2; margin:26px 0 8px; }
+  h1 .gold { color:var(--gold); }
+  p.sub { margin:0 0 22px; font-size:16px; color:#c7d3dd; }
+  .player { background:var(--navy2); border:1px solid rgba(201,162,39,.45); border-radius:14px; padding:10px; box-shadow:0 12px 32px rgba(0,0,0,.35); }
+  video { width:100%; height:auto; display:block; border-radius:8px; background:#000; }
+  .cta { margin-top:26px; background:var(--navy2); border-radius:14px; padding:20px 22px; }
+  .cta h2 { margin:0 0 6px; font-size:19px; }
+  .cta p { margin:0 0 14px; color:#c7d3dd; font-size:15px; }
+  .btn { display:inline-block; background:var(--gold); color:var(--navy); font-weight:700; text-decoration:none; padding:12px 22px; border-radius:999px; }
+  footer { margin-top:30px; font-size:13px; color:#8fa5b5; }
+  footer a { color:var(--gold); text-decoration:none; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark">PP</div>
+      <div class="name">Property<span>Pilot</span></div>
+    </div>
+    <h1>Give every room a <span class="gold">voice</span>.</h1>
+    <p class="sub">Watch a PropertyPilot tour in action — buyers scan the sign, tour the home, and ask questions by voice, answered only from facts you approve.</p>
+    <div class="player">
+      <video controls playsinline preload="metadata"
+             poster="https://kctnaksisybxpsikbonz.supabase.co/storage/v1/object/public/audio-pages/propertypilot/poster.jpg"
+             src="https://kctnaksisybxpsikbonz.supabase.co/storage/v1/object/public/audio-pages/propertypilot/promo.mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+    <div class="cta">
+      <h2>Book a demo</h2>
+      <p>See what PropertyPilot would sound like in your next listing.</p>
+      <a class="btn" href="https://propertypilot.app">propertypilot.app</a>
+    </div>
+    <footer>PropertyPilot · <a href="mailto:hello@propertypilot.app">hello@propertypilot.app</a></footer>
+  </div>
+</body>
+</html>
