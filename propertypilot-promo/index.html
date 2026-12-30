@@ -9,10 +9,10 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--navy); color:var(--ink); }
   .wrap { max-width:880px; margin:0 auto; padding:32px 20px 48px; }
-  .brand { display:flex; align-items:center; gap:12px; }
-  .brand .mark { width:44px; height:44px; border-radius:50%; background:var(--gold); color:var(--navy); font-weight:800; font-size:20px; display:flex; align-items:center; justify-content:center; }
-  .brand .name { font-size:22px; font-weight:700; letter-spacing:.2px; }
-  .brand .name span { color:var(--gold); }
+  .brand { display:inline-flex; align-items:center; justify-content:center; padding:12px 16px; background:#fff; border-radius:12px; text-decoration:none; }
+  .brand img { display:block; width:132px; max-width:100%; height:auto; }
+  .brand:focus-visible { outline:3px solid var(--gold); outline-offset:4px; }
+  @media (max-width:480px) { .brand { padding:9px 12px; } .brand img { width:104px; } }
   h1 { font-size:30px; line-height:1.2; margin:26px 0 8px; }
   h1 .gold { color:var(--gold); }
   p.sub { margin:0 0 22px; font-size:16px; color:#c7d3dd; }
@@ -28,10 +28,9 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="brand">
-      <div class="mark">PP</div>
-      <div class="name">Property<span>Pilot</span></div>
-    </div>
+    <a class="brand" href="https://propertypilot.app" aria-label="PropertyPilot home">
+      <img src="https://propertypilot.app/pp-logo.png" alt="PropertyPilot" width="1013" height="929">
+    </a>
     <h1>Give every room a <span class="gold">voice</span>.</h1>
     <p class="sub">Watch a PropertyPilot tour in action — buyers scan the sign, tour the home, and ask questions by voice, answered only from facts you approve.</p>
     <div class="player">
